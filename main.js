@@ -167,13 +167,23 @@ pidsSizeMenu.addEventListener("change", function(e) {
 
 let pidsData;
 function resetPIDSData() {
+    let customMessages = [];
+    for (let i = 0; i < pidsSizes[pidsSizeMenu.value].actual.rows; i++) {
+        customMessages.push("");
+    }
+
+    let hiddenArrivals = [];
+    for (let i = 0; i < pidsSizes[pidsSizeMenu.value].actual.rows; i++) {
+        hiddenArrivals.push(false);
+    }
+
     pidsData = {
         type: pidsSizeMenu.value,
         width: pidsSizes[pidsSizeMenu.value].actual.w,
         height: pidsSizes[pidsSizeMenu.value].actual.h,
         rows: pidsSizes[pidsSizeMenu.value].actual.rows,
-        customMessages: ["", "", "", ""],
-        hiddenArrivals: [false, false, false, false],
+        customMessages: customMessages,
+        hiddenArrivals: hiddenArrivals,
         platformNumberHidden: false,
         position: [0, 0, 0],
         keyBlock: false,
