@@ -83,7 +83,7 @@ const MinecraftClient = {
 
 let pidsSizes = {
     "rv_pids": {
-        true: {
+        actual: {
             w: 136,
             h: 76,
             rows: 4
@@ -100,7 +100,7 @@ let pidsSizes = {
         textYOffset: 15
     },
     "lcd_pids": {
-        true: {
+        actual: {
             w: 133,
             h: 72,
             rows: 4
@@ -117,7 +117,7 @@ let pidsSizes = {
         textYOffset: 15
     },
     "pids_1a": {
-        true: {
+        actual: {
             w: 186,
             h: 60,
             rows: 2
@@ -129,6 +129,23 @@ let pidsSizes = {
         canvas: {
             w: 1024,
             h: 330
+        },
+        multiplier: 5.5,
+        textYOffset: 5
+    },
+    "vertical_pids": {
+        actual: {
+            w: 82,
+            h: 164,
+            rows: 16
+        },
+        css: {
+            w: 225,
+            h: 451
+        },
+        canvas: {
+            w: 451,
+            h: 902
         },
         multiplier: 5.5,
         textYOffset: 5
@@ -152,9 +169,9 @@ let pidsData;
 function resetPIDSData() {
     pidsData = {
         type: pidsSizeMenu.value,
-        width: pidsSizes[pidsSizeMenu.value].true.w,
-        height: pidsSizes[pidsSizeMenu.value].true.h,
-        rows: pidsSizes[pidsSizeMenu.value].true.rows,
+        width: pidsSizes[pidsSizeMenu.value].actual.w,
+        height: pidsSizes[pidsSizeMenu.value].actual.h,
+        rows: pidsSizes[pidsSizeMenu.value].actual.rows,
         customMessages: ["", "", "", ""],
         hiddenArrivals: [false, false, false, false],
         platformNumberHidden: false,
