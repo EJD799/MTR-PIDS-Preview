@@ -1,28 +1,37 @@
 include(Resources.id("jsblock:scripts/pids_util.js"));
+include(Resources.id("jsblock:scripts/us_pids_pack_util.js"));
 var eta;
 
-function create(ctx, state, pids) {
-    print("Hello World ^^");
-}
+function create(ctx, state, pids) {}
 
 function render(ctx, state, pids) {
-    if (pids.type == "rv_pids" || pids.type == "rv_pids_sil_1" || pids.type == "rv_pids_sil_2") {
-        Texture.create("top bar")
-        .texture("jsblock:textures/rectangle.png")
-        .size(pids.width, 10.5)
-        .color(0x009dff)
-        .draw(ctx);
+    Texture.create("background")
+    .texture("jsblock:textures/rectangle.png")
+    .size(186, 60)
+    .pos(0, 0)
+    .color(0x000000)
+    .draw(ctx);
 
-        Text.create()
-        .text("LN  CAR   DESTINATION   MIN")
-        .color(0xFFFFFF)
-        .pos(0, 3)
-        .scale(1.25)
-        .draw(ctx);
+    Texture.create("top bar")
+    .texture("jsblock:textures/rectangle.png")
+    .size(136, 10.5)
+    .color(0x009dff)
+    .draw(ctx);
 
-        for (let i = 0; i < pids.rows; i++) {
-            let arrival = pids.arrivals().get(i);
-            if (arrival != null) {
+    Text.create()
+    .text("LN     CAR     DESTINATION       MIN")
+    .color(0xFFFFFF)
+    .font("jsblock:arimo_semibold")
+    .pos(0, 2)
+    .scale(0.9)
+    .draw(ctx);
+
+    for (let i = 0; i < pids.rows; i++) {
+        let arrival = pids.arrivals().get(i);
+        if (arrival != null) {
+            let routeTextColor = getContrastColor(arrival.routeColor());
+
+            if (!pids.getCustomMessage(i)) {
                 Texture.create("route color")
                 .texture("jsblock:textures/circle.png")
                 .size(12, 12)
@@ -32,7 +41,8 @@ function render(ctx, state, pids) {
 
                 Text.create("Arrival route")
                 .text(TextUtil.cycleString(arrival.routeNumber()))
-                .color(0xFFFFFF)
+                .color(routeTextColor)
+                .font("jsblock:arimo_medium")
                 .pos(8.5, i * 16.75 + 15)
                 .scale(0.75)
                 .centerAlign()
@@ -46,22 +56,29 @@ function render(ctx, state, pids) {
                 Text.create("Arrival length")
                 .text(TextUtil.cycleString(arrival.carCount()))
                 .color(carCountColor)
-                .pos(27, i*16.75+15.5)
+                .font("jsblock:arimo_medium")
+                .pos(27, i*16.75+14)
                 .scale(1.25)
                 .draw(ctx);
+            }
 
-                Text.create("Arrival destination")
-                .text(TextUtil.cycleString(arrival.destination()))
-                .color(0xFFFFFF)
-                .pos(48, i*16.75+15.5)
-                .scale(1.25)
-                .draw(ctx);
+            Text.create("Arrival destination")
+            .text(getCustomOrDefault(pids, i, TextUtil.cycleString(arrival.destination())))
+            .color(0xFFFFFF)
+            .font("jsblock:arimo_medium")
+            .pos(48, i*16.75+14)
+            .scale(1.25)
+            .stretchXY()
+            .size(45, 100)
+            .draw(ctx);
 
+            if (!pids.getCustomMessage(i)) {
                 if (TextUtil.getNonCjkParts(PIDSUtil.getETAText(arrival.arrivalTime())).replace(" sec","s").replace(" mins","").replace(" min","") == "") {
                     Text.create("Arrival time")
-                    .text("ARR")
+                    .text("BRD")
+                    .font("jsblock:arimo_medium")
                     .color(0xFFFFFF)
-                    .pos(135, i*16.75+15.5)
+                    .pos(135, i*16.75+14)
                     .rightAlign()
                     .scale(1.25)
                     .draw(ctx);
@@ -69,23 +86,15 @@ function render(ctx, state, pids) {
                     Text.create("Arrival time")
                     .text(TextUtil.getNonCjkParts(PIDSUtil.getETAText(arrival.arrivalTime())).replace(" sec","s").replace(" mins","").replace(" min",""))
                     .color(0xFFFFFF)
-                    .pos(135, i*16.75+15.5)
+                    .font("jsblock:arimo_medium")
+                    .pos(135, i*16.75+14)
                     .rightAlign()
                     .scale(1.25)
                     .draw(ctx);
                 }
             }
         }
-    } else {
-        Text.create()
-        .text("This PIDS type is not supported")
-        .color(0xFFFFFF)
-        .pos(5, 5)
-        .scale(0.8)
-        .draw(ctx);
     }
 }
 
-function dispose(ctx, state, pids) {
-    print("Goodbye World ^^;");
-}
+function dispose(ctx, state, pids) {}

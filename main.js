@@ -947,12 +947,16 @@ async function getArrayBufferFromURL(url) {
 const examplePIDS = [
     {
         js: "pids/wmata_pids.js",
-        textures: [],
-        textureNames: [],
+        textures: [
+            "textures/us_pids_pack/led_bg.png"
+        ],
+        textureNames: [
+            "textures/led_bg.png"
+        ],
         pidsType: "rv_pids"
     },
     {
-        js: "pids/wmata_pids_new.js",
+        js: "pids/wmata_pids_lcd.js",
         textures: [
             "textures/us_pids_pack/rectangle.png",
             "textures/us_pids_pack/circle.png"
@@ -966,10 +970,12 @@ const examplePIDS = [
     {
         js: "pids/cta_pids.js",
         textures: [
-            "textures/us_pids_pack/rectangle.png"
+            "textures/us_pids_pack/rectangle.png",
+            "textures/us_pids_pack/cta_station_pids.png"
         ],
         textureNames: [
-            "textures/rectangle.png"
+            "textures/rectangle.png",
+            "textures/cta_station_pids.png"
         ],
         pidsType: "pids_1a"
     },
