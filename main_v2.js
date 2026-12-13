@@ -539,6 +539,20 @@ async function loadTTFFont(fontId, arrayBuffer) {
     }
 }
 
+async function initDefaultFonts() {
+    try {
+        const buffer = await getArrayBufferFromURL("noto-sans-semibold.ttf");
+        await loadTTFFont("mtr:mtr", buffer);
+        // Ensure both namespaced and normalized keys point to it
+        fonts["mtr:mtr"] = fonts["mtr"];
+        console.log("Default font loaded: noto-sans-semibold.ttf");
+    } catch (err) {
+        console.warn("Failed to load default font noto-sans-semibold.ttf, falling back to sans-serif:", err);
+    }
+}
+
+initDefaultFonts();
+
 /**
  * Registers a Minecraft Font JSON (supporting "bitmap" providers) using already-loaded
  * or newly supplied textures in textureResources.
