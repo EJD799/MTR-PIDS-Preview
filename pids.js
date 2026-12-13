@@ -493,7 +493,7 @@ const pidsObj = {
     width: pidsData.width,
     height: pidsData.height,
     rows: pidsData.rows,
-    type: pidsSizeMenu.value
+    type: top.pidsSizeMenu.value
 };
 
 // --- Script Lifecycle & Context ---

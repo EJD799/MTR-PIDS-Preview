@@ -369,7 +369,7 @@ async function selectExamplePIDS(item) {
 }
 
 function setCustomCode(code) {
-    const scriptTag = pidsCanvasFrame.contentWindow.createElement("script");
+    const scriptTag = pidsCanvasFrame.contentWindow.document.createElement("script");
     scriptTag.textContent = code;
     pidsCanvasFrame.contentWindow.document.body.appendChild(scriptTag);
 
