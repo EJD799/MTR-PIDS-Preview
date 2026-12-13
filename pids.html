@@ -3,7 +3,23 @@
         <title>MTR PIDS Preview</title>
 
         <style>
+            html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                overflow: hidden;
+                background: black;
+            }
+
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
             #pidsCanvas {
+                display: block;
+                flex-shrink: 0;
                 border: 4px solid black;
                 background: black;
             }

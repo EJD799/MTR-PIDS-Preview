@@ -1129,3 +1129,26 @@ const Rect = {
 function getWrappedItem(list, index) {
     return list[index % list.length];
 }
+
+function resizePIDSCanvas() {
+    const canvas = document.getElementById("pidsCanvas");
+    if (!canvas) return;
+
+    const availableWidth = document.documentElement.clientWidth;
+    const availableHeight = document.documentElement.clientHeight;
+
+    // Calculate the largest scale that fits in both dimensions.
+    // Never enlarge beyond the canvas's native dimensions.
+    const scale = Math.min(
+        availableWidth / canvas.width,
+        availableHeight / canvas.height,
+        1
+    );
+
+    // Apply display dimensions without changing internal resolution.
+    canvas.style.width = `${canvas.width * scale}px`;
+    canvas.style.height = `${canvas.height * scale}px`;
+}
+
+window.addEventListener("resize", resizePIDSCanvas);
+window.addEventListener("DOMContentLoaded", resizePIDSCanvas);

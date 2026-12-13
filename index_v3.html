@@ -131,20 +131,36 @@
 
         /* Preview */
 
+        /* Preview */
+
+        .preview-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-panel .panel-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+
         .preview-container {
             display: flex;
             align-items: center;
             justify-content: center;
+            flex: 1;
+            min-height: 0;
             padding: 20px;
             background: #20242c;
-            min-height: 0;
         }
 
         #pidsCanvasFrame {
             display: block;
             width: 100%;
-            aspect-ratio: 16 / 9;
-            height: auto;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
             border: none;
             background: black;
         }
@@ -153,6 +169,7 @@
             color: #888;
             font-size: 0.8rem;
             margin-top: 12px;
+            flex-shrink: 0;
         }
 
         /* Code editor */
@@ -176,11 +193,23 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px;
+            align-items: stretch;
+        }
+
+        .resource-grid > .panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .resource-grid .panel-body {
+            flex: 1;
+            min-height: 0;
         }
 
         .resource-actions {
             padding: 16px 18px;
             border-top: 1px solid var(--panel-border);
+            margin-top: auto;
         }
 
         .resource-list {
@@ -388,7 +417,7 @@
     <main class="workspace">
 
         <!-- Preview panel -->
-        <section class="panel">
+        <section class="panel preview-panel">
             <div class="panel-header">
                 <span class="title is-5">Preview</span>
             </div>
