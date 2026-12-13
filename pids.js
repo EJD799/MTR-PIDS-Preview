@@ -113,14 +113,14 @@ function getRenderScale() {
 // --- PIDS Mock Data & API Wrapper ---
 let pidsData;
 function resetPIDSData() {
-    const rowCount = pidsSizes[pidsSizeMenu.value].actual.rows;
+    const rowCount = pidsSizes[top.pidsSizeMenu.value].actual.rows;
     const customMessages = Array(rowCount).fill("");
     const hiddenArrivals = Array(rowCount).fill(false);
 
     pidsData = {
-        type: pidsSizeMenu.value,
-        width: pidsSizes[pidsSizeMenu.value].actual.w,
-        height: pidsSizes[pidsSizeMenu.value].actual.h,
+        type: top.pidsSizeMenu.value,
+        width: pidsSizes[top.pidsSizeMenu.value].actual.w,
+        height: pidsSizes[top.pidsSizeMenu.value].actual.h,
         rows: rowCount,
         customMessages,
         hiddenArrivals,

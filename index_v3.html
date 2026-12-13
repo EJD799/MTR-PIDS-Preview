@@ -32,10 +32,10 @@
     </head>
 
     <body>
-        <button class="button is-success" onclick="renderingActive = true;create();">Start</button>
+        <button class="button is-success" onclick="renderingActive = true;">Start</button>
         <button class="button is-warning" onclick="renderingActive = false;">Pause</button>
-        <button class="button is-danger" onclick="resetPIDSData();">Reset</button>
-        <button class="button" onclick="downloadCanvas(pidsCanvas);">Download Thumbnail</button>
+        <button class="button is-danger" onclick="pidsCanvasFrame.contentWindow.resetPIDSData();">Reset</button>
+        <button class="button" onclick="downloadCanvas();">Download Thumbnail</button>
         <div class="select">
             <select id="pidsSizeMenu">
                 <option value="rv_pids">RV PIDS</option>
@@ -101,7 +101,7 @@
             </div>
         </div>
 
-        <script src="main.js"></script>
+        <script src="main_v3.js"></script>
 
         <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs/loader.js"></script>
         <script>
