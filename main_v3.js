@@ -58,10 +58,10 @@ pidsSizeMenu.addEventListener("change", function () {
     pidsCanvasFrame.contentWindow.pidsCanvas.setAttribute("height", pidsSizes[pidsSizeMenu.value].canvas.h);
     pidsCanvasFrame.contentWindow.pidsCtx.imageSmoothingEnabled = false;
     pidsCanvasFrame.contentWindow.resetPIDSData();
-    pidsCanvasFrame.contentWindow.pidsObj.width = pidsData.width;
-    pidsCanvasFrame.contentWindow.pidsObj.height = pidsData.height;
-    pidsCanvasFrame.contentWindow.pidsObj.rows = pidsData.rows;
-    pidsCanvasFrame.contentWindow.pidsObj.type = pidsData.type;
+    pidsCanvasFrame.contentWindow.pidsObj.width = pidsCanvasFrame.contentWindow.pidsData.width;
+    pidsCanvasFrame.contentWindow.pidsObj.height = pidsCanvasFrame.contentWindow.pidsData.height;
+    pidsCanvasFrame.contentWindow.pidsObj.rows = pidsCanvasFrame.contentWindow.pidsData.rows;
+    pidsCanvasFrame.contentWindow.pidsObj.type = pidsCanvasFrame.contentWindow.pidsData.type;
 });
 
 let renderingActive = false;

@@ -113,6 +113,7 @@ function getRenderScale() {
 
 // --- PIDS Mock Data & API Wrapper ---
 let pidsData;
+window.pidsData = pidsData;
 function resetPIDSData() {
     const rowCount = pidsSizes[top.pidsSizeMenu.value].actual.rows;
     const customMessages = Array(rowCount).fill("");
@@ -534,6 +535,7 @@ function renderFrame() {
         console.error(e);
     }
 }
+window.renderFrame = renderFrame;
 
 let fonts = {};
 let textureResources = {};
