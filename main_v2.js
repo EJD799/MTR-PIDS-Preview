@@ -1030,6 +1030,7 @@ function updateTextCycle() {
 updateTextCycle();
 
 // --- Texture API (Full JCM PIDS Spec including UV Cropping) ---
+// --- Texture API (Full JCM PIDS Spec including UV Cropping & No-op Stubs) ---
 class TextureObj {
     constructor(comment = "") {
         this.comment = comment;
@@ -1069,9 +1070,13 @@ class TextureObj {
         return this;
     }
 
-    matrices() {
-        return this;
-    }
+    // No-op stubs for world-space/render-stage methods
+    naturalLight() { return this; }
+    renderType() { return this; }
+    matrices() { return this; }
+    zOrder() { return this; }
+    light() { return this; }
+    overlay() { return this; }
 
     draw(ctx) {
         const img = textureResources[this.texturePath];
@@ -1115,6 +1120,12 @@ class TextureObj {
         pidsCtx.drawImage(off, dx, dy);
     }
 }
+
+const Texture = {
+    create: function (comment) {
+        return new TextureObj(comment);
+    }
+};
 
 const Texture = {
     create: function (comment) {
