@@ -1141,12 +1141,6 @@ const Texture = {
     }
 };
 
-const Texture = {
-    create: function (comment) {
-        return new TextureObj(comment);
-    }
-};
-
 // --- Resource Importers (Textures + TTF & Minecraft JSON Fonts) ---
 async function loadTexture(path, arrayBuffer) {
     const cleanPath = normalizeId(path);
