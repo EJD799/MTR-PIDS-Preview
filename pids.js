@@ -113,7 +113,6 @@ function getRenderScale() {
 
 // --- PIDS Mock Data & API Wrapper ---
 let pidsData;
-window.pidsData = pidsData;
 function resetPIDSData() {
     const rowCount = pidsSizes[top.pidsSizeMenu.value].actual.rows;
     const customMessages = Array(rowCount).fill("");
@@ -370,6 +369,7 @@ function resetPIDSData() {
             }
         ]
     };
+    window.pidsData = pidsData;
 }
 resetPIDSData();
 
