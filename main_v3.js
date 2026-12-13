@@ -351,16 +351,16 @@ async function selectExamplePIDS(item) {
 
     pidsCanvasFrame.contentWindow.include(examplePIDS[item].js);
 
-    let code = await getTextFromUrl(examplePIDS[item].js);
-    setCustomCode(code);
-    editor.setValue(code);
-
     for (let i = 0; i < examplePIDS[item].textures.length; i++) {
         const file = await getArrayBufferFromURL(examplePIDS[item].textures[i]);
         const name = examplePIDS[item].textureNames[i];
         await loadTexture(name, file);
         console.log("Loaded texture:", name);
     }
+
+    let code = await getTextFromUrl(examplePIDS[item].js);
+    setCustomCode(code);
+    editor.setValue(code);
 
     pidsSizeMenu.value = examplePIDS[item].pidsType;
     pidsSizeMenu.dispatchEvent(new Event('change', { bubbles: true }));
@@ -371,11 +371,12 @@ async function selectExamplePIDS(item) {
 function setCustomCode(code) {
     pidsCanvasFrame.contentWindow.location.reload();
 
-    pidsCanvasFrame.contentWindow.textureResources = textureResources;
-    pidsCanvasFrame.contentWindow.textResources = textResources;
-    pidsCanvasFrame.contentWindow.fonts = fonts;
-    pidsCanvasFrame.contentWindow.ttfFontFamilies = ttfFontFamilies;
-    pidsCanvasFrame.contentWindow.document.fonts = document.fonts;
+    pidsCanvasFrame.contentWindow.setPIDSResources({
+        textureResources,
+        textResources,
+        fonts,
+        ttfFontFamilies
+    });
 
     const scriptTag = pidsCanvasFrame.contentWindow.document.createElement("script");
     scriptTag.textContent = code;

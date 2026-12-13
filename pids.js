@@ -533,11 +533,17 @@ function renderFrame() {
     }
 }
 
-// --- Font Registry (TTF + Minecraft JSON Bitmap Fonts) ---
 let fonts = {};
 let textureResources = {};
 let textResources = {};
 let ttfFontFamilies = {};
+
+window.setPIDSResources = function (resources) {
+    textureResources = resources.textureResources || {};
+    textResources = resources.textResources || {};
+    fonts = resources.fonts || {};
+    ttfFontFamilies = resources.ttfFontFamilies || {};
+};
 
 function resolveColor(color, fallback = "#ffffff") {
     if (color === null || color === undefined) return fallback;
