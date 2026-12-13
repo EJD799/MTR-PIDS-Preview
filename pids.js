@@ -1152,3 +1152,4 @@ function resizePIDSCanvas() {
 
 window.addEventListener("resize", resizePIDSCanvas);
 window.addEventListener("DOMContentLoaded", resizePIDSCanvas);
+window.resizePIDSCanvas = resizePIDSCanvas;

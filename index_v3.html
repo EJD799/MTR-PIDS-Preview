@@ -151,7 +151,7 @@
             justify-content: center;
             flex: 1;
             min-height: 0;
-            padding: 20px;
+            padding: 10px;
             background: #20242c;
         }
 
@@ -314,6 +314,12 @@
             color: #555;
         }
 
+        /* Bulma layout patch */
+
+        .panel:not(:last-child) {
+            margin-bottom: 0 !important;
+        }
+
         /* Responsive */
 
         @media (max-width: 900px) {
@@ -374,7 +380,6 @@
     <header class="app-header">
         <div>
             <h1 class="title is-3">MTR PIDS Preview</h1>
-            <p class="subtitle is-6">A development environment for making scripted PIDS presets.</p>
         </div>
         <span class="version-label">Version 3.0</span>
     </header>
@@ -432,9 +437,6 @@
                         title="PIDS Preview">
                     </iframe>
                 </div>
-                <p class="preview-caption">
-                    The preview updates while rendering is enabled.
-                </p>
             </div>
         </section>
 

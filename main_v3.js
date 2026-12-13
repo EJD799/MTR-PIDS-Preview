@@ -62,6 +62,7 @@ pidsSizeMenu.addEventListener("change", function () {
     pidsCanvasFrame.contentWindow.pidsObj.height = pidsCanvasFrame.contentWindow.pidsData.height;
     pidsCanvasFrame.contentWindow.pidsObj.rows = pidsCanvasFrame.contentWindow.pidsData.rows;
     pidsCanvasFrame.contentWindow.pidsObj.type = pidsCanvasFrame.contentWindow.pidsData.type;
+    pidsCanvasFrame.contentWindow.resizePIDSCanvas();
 });
 
 let renderingActive = false;
