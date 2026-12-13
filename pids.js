@@ -1125,3 +1125,7 @@ const Rect = {
         return new RectObj(comment);
     }
 };
+
+function getWrappedItem(list, index) {
+    return list[index % list.length];
+}

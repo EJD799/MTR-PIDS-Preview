@@ -345,7 +345,7 @@
     <header class="app-header">
         <div>
             <h1 class="title is-3">MTR PIDS Preview</h1>
-            <p class="subtitle is-6">Develop and preview your PIDS scripts.</p>
+            <p class="subtitle is-6">A development environment for making scripted PIDS presets.</p>
         </div>
         <span class="version-label">Version 3.0</span>
     </header>
@@ -359,7 +359,7 @@
             <button class="button is-warning" onclick="renderingActive = false;">
                 <span>Ⅱ</span>&nbsp; Pause
             </button>
-            <button class="button is-danger is-light" onclick="pidsCanvasFrame.contentWindow.resetPIDSData();">
+            <button class="button is-danger is-light" onclick="setCustomCode(editor.getValue())">
                 Reset
             </button>
             <button class="button" onclick="downloadCanvas();">

@@ -368,19 +368,31 @@ async function selectExamplePIDS(item) {
     exitSetup();
 }
 
+let pendingPIDSCode = null;
+
 function setCustomCode(code) {
+    pendingPIDSCode = code;
+
     try {
         pidsCanvasFrame.contentWindow.location.reload();
+    } catch (err) {
+        console.warn("Error reloading PIDS preview:", err);
+    }
+}
 
+pidsCanvasFrame.addEventListener("load", function () {
+    if (pendingPIDSCode === null) return;
+
+    try {
         pidsCanvasFrame.contentWindow.setPIDSResources({
             textureResources: textureResources,
             textResources: textResources,
             fonts: fonts,
             ttfFontFamilies: ttfFontFamilies,
             documentFonts: document.fonts,
-            code: code
+            code: pendingPIDSCode
         });
     } catch (err) {
-        console.warn("Error in PIDS script: " + err);
+        console.warn("Error in PIDS script:", err);
     }
-}
+});
