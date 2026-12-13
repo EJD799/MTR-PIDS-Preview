@@ -1,5 +1,6 @@
 const pidsCtx = pidsCanvas.getContext('2d');
 pidsCtx.imageSmoothingEnabled = false;
+window.pidsCtx = pidsCtx;
 
 function include(url) {
     const script = document.createElement('script');
@@ -495,6 +496,7 @@ const pidsObj = {
     rows: pidsData.rows,
     type: top.pidsSizeMenu.value
 };
+window.pidsObj = pidsObj;
 
 // --- Script Lifecycle & Context ---
 let scriptState = {};

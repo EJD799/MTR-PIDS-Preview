@@ -124,7 +124,7 @@
 
                 window.editor = editor; // expose globally for debugging
 
-                const disposable = editor?.onDidChangeContent((event) => {
+                const disposable = editor?.onDidChangeModelContent((event) => {
                     setCustomCode(editor.getValue());
                 });
             });
