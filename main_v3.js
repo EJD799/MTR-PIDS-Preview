@@ -310,7 +310,7 @@ async function getArrayBufferFromURL(url) {
 async function getTextFromUrl(url) {
   const response = await fetch(url);
   const html = await response.text();
-  return response.text;
+  return html;
 }
 
 const examplePIDS = [
@@ -369,13 +369,15 @@ async function selectExamplePIDS(item) {
 }
 
 function setCustomCode(code) {
-    const scriptTag = pidsCanvasFrame.contentWindow.document.createElement("script");
-    scriptTag.textContent = code;
-    pidsCanvasFrame.contentWindow.document.body.appendChild(scriptTag);
+    pidsCanvasFrame.contentWindow.location.reload();
 
     pidsCanvasFrame.contentWindow.textureResources = textureResources;
     pidsCanvasFrame.contentWindow.textResources = textResources;
     pidsCanvasFrame.contentWindow.fonts = fonts;
     pidsCanvasFrame.contentWindow.ttfFontFamilies = ttfFontFamilies;
     pidsCanvasFrame.contentWindow.document.fonts = document.fonts;
+
+    const scriptTag = pidsCanvasFrame.contentWindow.document.createElement("script");
+    scriptTag.textContent = code;
+    pidsCanvasFrame.contentWindow.document.body.appendChild(scriptTag);
 }
