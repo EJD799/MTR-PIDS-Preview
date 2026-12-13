@@ -951,18 +951,15 @@ class TextObj {
         }
 
         pidsCtx.save();
-        pidsCtx.font = this._buildCssFont(8);
+        pidsCtx.font = this._buildCssFont(6.5);
         const w = pidsCtx.measureText(this.textContent).width;
         pidsCtx.restore();
         return w * this.scaleFactor[0];
     }
 
-    /**
-     * Measures unscaled height in PIDS screen units (logical pixels).
-     */
     measureHeight() {
         const fontEntry = this._getFontEntry();
-        const baseH = fontEntry.type === "mc_bitmap" ? fontEntry.defaultHeight : 8;
+        const baseH = fontEntry.type === "mc_bitmap" ? fontEntry.defaultHeight : 6.5;
         if (this.overflowMode === "wrapText" && this.boxSize) {
             const lines = this._wrapLines(this.textContent, this.boxSize[0]);
             return lines.length * baseH * this.scaleFactor[1];
@@ -1161,29 +1158,28 @@ class TextObj {
                     this.textColor
                 );
             } else {
-                // In Minecraft, 1 logical text unit = 8px font height with baseline at y + 7
-                // Setting 8 * scale.y with alphabetic baseline at y + 7 * scale.y matches MC's exact glyph baseline
-                const fontSizePx = 8 * scale.y;
+                // 6.5 logical units matches Minecraft's 7px glyph height inside an 8px line box
+                const fontSizePx = 6.5 * scale.y;
                 pidsCtx.font = this._buildCssFont(fontSizePx);
                 pidsCtx.textBaseline = "alphabetic";
                 pidsCtx.textAlign = this.textAlign;
 
-                // Measure font ascent if supported by browser to align cap-height/ascent cleanly
-                const metrics = pidsCtx.measureText(line || "M");
-                const ascentOffset = metrics.actualBoundingBoxAscent
-                    ? metrics.actualBoundingBoxAscent
-                    : 7 * scale.y;
+                const refMetrics = pidsCtx.measureText("H");
+                const ascentOffset = refMetrics.actualBoundingBoxAscent
+                    ? refMetrics.actualBoundingBoxAscent
+                    : 5.5 * scale.y;
 
                 pidsCtx.save();
-                pidsCtx.translate(xCanvas + marqueeOffsetX * scale.x, lineY + ascentOffset);
+                // Translate to top-left (x, y) FIRST, then scale, so scale() grows downward/rightward like MC
+                pidsCtx.translate(xCanvas + marqueeOffsetX * scale.x, lineY);
                 pidsCtx.scale(sx * (scale.x / scale.y), sy);
 
                 if (this.isShadowed) {
                     pidsCtx.fillStyle = "#111111";
-                    pidsCtx.fillText(line, scale.y, scale.y);
+                    pidsCtx.fillText(line, scale.y, ascentOffset + scale.y);
                 }
                 pidsCtx.fillStyle = this.textColor;
-                pidsCtx.fillText(line, 0, 0);
+                pidsCtx.fillText(line, 0, ascentOffset);
                 pidsCtx.restore();
             }
         });
