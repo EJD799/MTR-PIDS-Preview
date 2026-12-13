@@ -547,6 +547,14 @@ window.setPIDSResources = function (resources) {
     textResources = resources.textResources || {};
     fonts = resources.fonts || {};
     ttfFontFamilies = resources.ttfFontFamilies || {};
+    if (resources.documentFonts) {
+        document.fonts = resources.documentFonts;
+    }
+    if (resources.code) {
+        const scriptTag = document.createElement("script");
+        scriptTag.textContent = resources.code;
+        document.body.appendChild(scriptTag);
+    }
 };
 
 function resolveColor(color, fallback = "#ffffff") {

@@ -369,16 +369,18 @@ async function selectExamplePIDS(item) {
 }
 
 function setCustomCode(code) {
-    pidsCanvasFrame.contentWindow.location.reload();
+    try {
+        pidsCanvasFrame.contentWindow.location.reload();
 
-    pidsCanvasFrame.contentWindow.setPIDSResources({
-        textureResources,
-        textResources,
-        fonts,
-        ttfFontFamilies
-    });
-
-    const scriptTag = pidsCanvasFrame.contentWindow.document.createElement("script");
-    scriptTag.textContent = code;
-    pidsCanvasFrame.contentWindow.document.body.appendChild(scriptTag);
+        pidsCanvasFrame.contentWindow.setPIDSResources({
+            textureResources: textureResources,
+            textResources: textResources,
+            fonts: fonts,
+            ttfFontFamilies: ttfFontFamilies,
+            documentFonts: document.fonts,
+            code: code
+        });
+    } catch (err) {
+        console.warn("Error in PIDS script: " + err);
+    }
 }
