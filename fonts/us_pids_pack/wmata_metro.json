@@ -1,0 +1,25 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "jsblock:wmata_metro.ttf",
+      "shift": [0, 0],
+      "size": 12.0,
+      "oversample": 6.0
+    },
+    {
+      "type": "ttf",
+      "file": "jsblock:wmata_bus.ttf",
+      "shift": [0, 0],
+      "size": 12.0,
+      "oversample": 6.0
+    },
+    {
+      "type": "ttf",
+      "file": "jsblock:nyc_subway_daktronics.ttf",
+      "shift": [0, 0],
+      "size": 12.0,
+      "oversample": 6.0
+    }
+  ]
+}

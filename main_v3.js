@@ -159,25 +159,37 @@ let textResources = {};
 let ttfFontFamilies = {}; // Maps normalized file/font id -> CSS font-family name
 let fontFaces = [];
 let fontFacesById = {};
+let ttfFontBuffers = {};
 
 async function loadTTFFont(fontId, arrayBuffer) {
     const cleanId = normalizeId(fontId);
     const noExtId = cleanId.replace(/\.[^.]+$/, "");
-    const cssFamily = "JCMFont_" + cleanId.replace(/[^a-zA-Z0-9_-]/g, "_");
 
+    const cssFamily = "JCMFont_" +
+        cleanId.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+    // Preserve the original font data for the iframe.
+    ttfFontBuffers[cleanId] = arrayBuffer.slice(0);
+
+    // Register in the parent document as well.
     const fontFace = new FontFace(cssFamily, arrayBuffer);
     const loadedFace = await fontFace.load();
+
     document.fonts.add(loadedFace);
     fontFacesById[cleanId] = [loadedFace];
 
     const familyString = `"${cssFamily}"`;
+
     ttfFontFamilies[cleanId] = familyString;
     ttfFontFamilies[noExtId] = familyString;
 
-    // Also register directly so .font("jsblock:nyc_subway_telecite.ttf") works standalone
-    fonts[cleanId] = { type: "css", family: familyString };
+    fonts[cleanId] = {
+        type: "css",
+        family: familyString
+    };
+
     if (!fonts[noExtId]) {
-        fonts[noExtId] = { type: "css", family: familyString };
+        fonts[noExtId] = fonts[cleanId];
     }
 }
 
@@ -279,6 +291,41 @@ function loadMinecraftFontJSON(fontId, jsonStringOrObj) {
     }
 }
 
+async function loadFontFromURL(url, fontId) {
+    const lowerName = url.toLowerCase();
+
+    if (lowerName.endsWith(".json")) {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch font JSON: ${url}`);
+        }
+
+        const jsonText = await response.text();
+
+        textResources[normalizeId(fontId)] = jsonText;
+        loadMinecraftFontJSON(fontId, jsonText);
+
+        console.log("Loaded Minecraft JSON font:", fontId);
+    } else {
+        const buffer = await getArrayBufferFromURL(url);
+
+        await loadTTFFont(fontId, buffer);
+
+        console.log("Loaded TTF font:", fontId);
+
+        // Refresh JSON fonts that may reference this TTF.
+        for (const [id, json] of Object.entries(textResources)) {
+            try {
+                loadMinecraftFontJSON(id, json);
+            } catch (err) {
+                console.warn("Failed to refresh JSON font:", id, err);
+            }
+        }
+    }
+
+    return normalizeId(fontId);
+}
+
 function resolveColor(color, fallback = "#ffffff") {
     if (color === null || color === undefined) return fallback;
     if (typeof color === "number") {
@@ -355,6 +402,13 @@ if (importFontBtn && fontFileInput) {
                 const buffer = await file.arrayBuffer();
                 await loadTTFFont(fontId, buffer);
                 console.log("Loaded TTF font:", fontId);
+                for (const [id, json] of Object.entries(textResources)) {
+                    try {
+                        loadMinecraftFontJSON(id, json);
+                    } catch (err) {
+                        console.warn("Failed to refresh JSON font:", id, err);
+                    }
+                }
             }
 
             if (fontList) {
@@ -397,62 +451,105 @@ const examplePIDS = [
         js: "pids/wmata_pids.js",
         textures: ["textures/us_pids_pack/led_bg.png"],
         textureNames: ["textures/led_bg.png"],
+        fonts: ["fonts/us_pids_pack/wmata_metro.ttf", "fonts/us_pids_pack/wmata_bus.ttf", "fonts/us_pids_pack/nyc_subway_daktronics.ttf", "fonts/us_pids_pack/wmata_metro.json"],
+        fontNames: ["jsblock:wmata_metro.ttf", "jsblock:wmata_bus.ttf", "jsblock:nyc_subway_daktronics.ttf", "jsblock:wmata_metro"],
         pidsType: "rv_pids"
     },
     {
         js: "pids/wmata_pids_lcd.js",
         textures: ["textures/us_pids_pack/rectangle.png", "textures/us_pids_pack/circle.png"],
         textureNames: ["textures/rectangle.png", "textures/circle.png"],
+        fonts: ["fonts/us_pids_pack/arimo_medium.ttf", "fonts/us_pids_pack/arimo_medium.json", "fonts/us_pids_pack/arimo_semibold.ttf", "fonts/us_pids_pack/arimo_semibold.json"],
+        fontNames: ["jsblock:arimo_medium.ttf", "jsblock:arimo_medium", "jsblock:arimo_semibold.ttf", "jsblock:arimo_semibold"],
         pidsType: "rv_pids"
     },
     {
         js: "pids/cta_pids.js",
         textures: ["textures/us_pids_pack/rectangle.png", "textures/us_pids_pack/cta_station_pids.png"],
         textureNames: ["textures/rectangle.png", "textures/cta_station_pids.png"],
+        fonts: ["fonts/us_pids_pack/arimo_regular.ttf", "fonts/us_pids_pack/arimo_regular.json", "fonts/us_pids_pack/arimo_bold.ttf", "fonts/us_pids_pack/arimo_bold.json", "fonts/us_pids_pack/arimo_semibold.ttf", "fonts/us_pids_pack/arimo_semibold.json"],
+        fontNames: ["jsblock:arimo_regular.ttf", "jsblock:arimo_regular", "jsblock:arimo_bold.ttf", "jsblock:arimo_bold", "jsblock:arimo_semibold.ttf", "jsblock:arimo_semibold"],
         pidsType: "pids_1a"
     },
     {
         js: "pids/legible_prague_tram.js",
         textures: ["textures/legible_tram/white.png", "textures/legible_tram/white_circle.png"],
         textureNames: ["custom_directory/white.png", "custom_directory/white_circle.png"],
+        fonts: [],
+        fontNames: [],
         pidsType: "pids_1a"
     },
     {
         js: "pids/uk_led_1a.js",
         textures: ["textures/uk_led_pids/black.png"],
         textureNames: ["textures/black.png"],
+        fonts: [],
+        fontNames: [],
         pidsType: "pids_1a"
     }
 ];
 
 async function selectExamplePIDS(item) {
-    document.getElementById(`examplePIDSBtn${item}`).classList.add("is-loading");
+    const button = document.getElementById(`examplePIDSBtn${item}`);
+    button.classList.add("is-loading");
 
-    pidsCanvasFrame.contentWindow.include(examplePIDS[item].js);
+    try {
+        // Load the example's textures.
+        for (let i = 0; i < examplePIDS[item].textures.length; i++) {
+            const file = await getArrayBufferFromURL(
+                examplePIDS[item].textures[i]
+            );
 
-    for (let i = 0; i < examplePIDS[item].textures.length; i++) {
-        const file = await getArrayBufferFromURL(examplePIDS[item].textures[i]);
-        const name = normalizeId(examplePIDS[item].textureNames[i]);
+            const name = normalizeId(examplePIDS[item].textureNames[i]);
 
-        await loadTexture(name, file);
-        addResourceToList(
-            textureList,
-            name,
-            "texture",
-            deleteTexture
+            await loadTexture(name, file);
+
+            addResourceToList(
+                textureList,
+                name,
+                "texture",
+                deleteTexture
+            );
+
+            console.log("Loaded texture:", name);
+        }
+
+        // Load the example's fonts.
+        for (let i = 0; i < examplePIDS[item].fonts.length; i++) {
+            const url = examplePIDS[item].fonts[i];
+            const fontId = examplePIDS[item].fontNames[i];
+
+            await loadFontFromURL(url, fontId);
+
+            const isJSON = url.toLowerCase().endsWith(".json");
+
+            addResourceToList(
+                fontList,
+                `${fontId} (${isJSON ? "MC JSON" : "TTF"})`,
+                "font",
+                () => deleteFont(fontId)
+            );
+        }
+
+        // Load the example's script.
+        const code = await getTextFromUrl(examplePIDS[item].js);
+
+        editor.setValue(code);
+
+        pidsSizeMenu.value = examplePIDS[item].pidsType;
+        pidsSizeMenu.dispatchEvent(
+            new Event("change", { bubbles: true })
         );
 
-        console.log("Loaded texture:", name);
+        setCustomCode(code);
+
+        exitSetup();
+    } catch (err) {
+        console.error("Failed to load example PIDS:", err);
+        alert("Failed to load example PIDS: " + err.message);
+    } finally {
+        button.classList.remove("is-loading");
     }
-
-    let code = await getTextFromUrl(examplePIDS[item].js);
-    setCustomCode(code);
-    editor.setValue(code);
-
-    pidsSizeMenu.value = examplePIDS[item].pidsType;
-    pidsSizeMenu.dispatchEvent(new Event('change', { bubbles: true }));
-
-    exitSetup();
 }
 
 let pendingPIDSCode = null;
@@ -476,9 +573,11 @@ pidsCanvasFrame.addEventListener("load", function () {
             textResources: textResources,
             fonts: fonts,
             ttfFontFamilies: ttfFontFamilies,
-            documentFonts: document.fonts,
+            ttfFontBuffers: ttfFontBuffers,
             code: pendingPIDSCode
         });
+
+        pidsCanvasFrame.contentWindow.resizePIDSCanvas();
     } catch (err) {
         console.warn("Error in PIDS script:", err);
     }

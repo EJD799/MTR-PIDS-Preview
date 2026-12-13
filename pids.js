@@ -542,14 +542,41 @@ let textureResources = {};
 let textResources = {};
 let ttfFontFamilies = {};
 
-window.setPIDSResources = function (resources) {
+window.setPIDSResources = async function (resources) {
     textureResources = resources.textureResources || {};
     textResources = resources.textResources || {};
     fonts = resources.fonts || {};
     ttfFontFamilies = resources.ttfFontFamilies || {};
-    if (resources.documentFonts) {
-        document.fonts = resources.documentFonts;
+
+    // Register custom fonts inside the iframe's document.
+    const fontBuffers = resources.ttfFontBuffers || {};
+
+    for (const [fontId, buffer] of Object.entries(fontBuffers)) {
+        try {
+            const cleanId = normalizeId(fontId);
+
+            const cssFamily = "JCMFont_" +
+                cleanId.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+            const fontFace = new FontFace(cssFamily, buffer);
+
+            const loadedFace = await fontFace.load();
+
+            document.fonts.add(loadedFace);
+
+            console.log("Registered iframe font:", fontId);
+        } catch (err) {
+            console.error(
+                "Failed to register iframe font:",
+                fontId,
+                err
+            );
+        }
     }
+
+    // Wait for fonts to be available before executing the script.
+    await document.fonts.ready;
+
     if (resources.code) {
         const scriptTag = document.createElement("script");
         scriptTag.textContent = resources.code;
