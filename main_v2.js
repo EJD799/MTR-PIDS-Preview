@@ -165,32 +165,32 @@ let pidsSizes = {
     "rv_pids": {
         actual: { w: 136, h: 76, rows: 4 },
         css: { w: 512, h: 286 },
-        canvas: { w: 1024, h: 572 },
-        multiplier: 7.53,
-        textYOffset: 0
+        canvas: { w: 1024, h: 572 }
     },
     "lcd_pids": {
         actual: { w: 133, h: 72, rows: 4 },
         css: { w: 512, h: 277 },
-        canvas: { w: 1024, h: 554 },
-        multiplier: 7.7,
-        textYOffset: 0
+        canvas: { w: 1024, h: 554 }
     },
     "pids_1a": {
         actual: { w: 186, h: 60, rows: 2 },
         css: { w: 512, h: 165 },
-        canvas: { w: 1024, h: 330 },
-        multiplier: 5.5,
-        textYOffset: 0
+        canvas: { w: 1024, h: 330 }
     },
     "vertical_pids": {
         actual: { w: 82, h: 164, rows: 16 },
         css: { w: 225, h: 451 },
-        canvas: { w: 451, h: 902 },
-        multiplier: 5.5,
-        textYOffset: 0
+        canvas: { w: 451, h: 902 }
     }
 };
+
+function getRenderScale() {
+    const sizeSpec = pidsSizes[pidsSizeMenu.value];
+    return {
+        x: sizeSpec.canvas.w / sizeSpec.actual.w,
+        y: sizeSpec.canvas.h / sizeSpec.actual.h
+    };
+}
 
 pidsSizeMenu.addEventListener("change", function () {
     pidsCanvas.style.width = `${pidsSizes[pidsSizeMenu.value].css.w}px`;
@@ -1076,7 +1076,7 @@ class TextObj {
     draw(ctx) {
         if (!this.textContent) return;
 
-        const baseScale = pidsSizes[pidsSizeMenu.value].multiplier;
+        const scale = getRenderScale();
         const fontEntry = this._getFontEntry();
         const rawWidth = this.measureWidth();
         const rawHeight = this.measureHeight();
@@ -1109,23 +1109,25 @@ class TextObj {
             }
         }
 
-        const xCanvas = this.textPos[0] * baseScale;
-        const yCanvas = (this.textPos[1] + pidsSizes[pidsSizeMenu.value].textYOffset) * baseScale;
+        const xCanvas = this.textPos[0] * scale.x;
+        const yCanvas = this.textPos[1] * scale.y;
 
         pidsCtx.save();
 
         // Clip to boxSize when marquee or wrapText is active
         if (this.boxSize && (this.overflowMode === "marquee" || this.overflowMode === "wrapText")) {
             let clipX = xCanvas;
-            if (this.textAlign === "center") clipX -= (this.boxSize[0] * baseScale) / 2;
-            if (this.textAlign === "right") clipX -= this.boxSize[0] * baseScale;
+            if (this.textAlign === "center") clipX -= (this.boxSize[0] * scale.x) / 2;
+            if (this.textAlign === "right") clipX -= this.boxSize[0] * scale.x;
 
             pidsCtx.beginPath();
-            pidsCtx.rect(clipX, yCanvas, this.boxSize[0] * baseScale, this.boxSize[1] * baseScale);
+            pidsCtx.rect(clipX, yCanvas, this.boxSize[0] * scale.x, this.boxSize[1] * scale.y);
             pidsCtx.clip();
         }
 
-        const lineHeightPx = (fontEntry.type === "mc_bitmap" ? fontEntry.defaultHeight : 8) * sy * baseScale;
+        // Minecraft standard line height is 8 logical units (plus 1 unit line spacing when wrapped)
+        const baseGlyphH = fontEntry.type === "mc_bitmap" ? fontEntry.defaultHeight : 8;
+        const lineHeightPx = (lines.length > 1 ? baseGlyphH + 1 : baseGlyphH) * sy * scale.y;
 
         lines.forEach((line, idx) => {
             const lineY = yCanvas + idx * lineHeightPx;
@@ -1133,29 +1135,52 @@ class TextObj {
             if (fontEntry.type === "mc_bitmap") {
                 const prevText = this.textContent;
                 this.textContent = line;
-                const lineW = (this.measureWidth() / this.scaleFactor[0]) * sx * baseScale;
+                const lineW = (this.measureWidth() / this.scaleFactor[0]) * sx * scale.x;
                 this.textContent = prevText;
 
-                let drawX = xCanvas + marqueeOffsetX * baseScale;
+                let drawX = xCanvas + marqueeOffsetX * scale.x;
                 if (this.textAlign === "center") drawX -= lineW / 2;
                 if (this.textAlign === "right") drawX -= lineW;
 
                 if (this.isShadowed) {
-                    this._drawBitmapString(line, drawX + baseScale, lineY + baseScale, sx * baseScale, sy * baseScale, "#111111");
+                    this._drawBitmapString(
+                        line,
+                        drawX + (sx * scale.x),
+                        lineY + (sy * scale.y),
+                        sx * scale.x,
+                        sy * scale.y,
+                        "#111111"
+                    );
                 }
-                this._drawBitmapString(line, drawX, lineY, sx * baseScale, sy * baseScale, this.textColor);
+                this._drawBitmapString(
+                    line,
+                    drawX,
+                    lineY,
+                    sx * scale.x,
+                    sy * scale.y,
+                    this.textColor
+                );
             } else {
-                pidsCtx.font = this._buildCssFont(8 * baseScale);
-                pidsCtx.textBaseline = "top";
+                // In Minecraft, 1 logical text unit = 8px font height with baseline at y + 7
+                // Setting 8 * scale.y with alphabetic baseline at y + 7 * scale.y matches MC's exact glyph baseline
+                const fontSizePx = 8 * scale.y;
+                pidsCtx.font = this._buildCssFont(fontSizePx);
+                pidsCtx.textBaseline = "alphabetic";
                 pidsCtx.textAlign = this.textAlign;
 
+                // Measure font ascent if supported by browser to align cap-height/ascent cleanly
+                const metrics = pidsCtx.measureText(line || "M");
+                const ascentOffset = metrics.actualBoundingBoxAscent
+                    ? metrics.actualBoundingBoxAscent
+                    : 7 * scale.y;
+
                 pidsCtx.save();
-                pidsCtx.translate(xCanvas + marqueeOffsetX * baseScale, lineY);
-                pidsCtx.scale(sx, sy);
+                pidsCtx.translate(xCanvas + marqueeOffsetX * scale.x, lineY + ascentOffset);
+                pidsCtx.scale(sx * (scale.x / scale.y), sy);
 
                 if (this.isShadowed) {
                     pidsCtx.fillStyle = "#111111";
-                    pidsCtx.fillText(line, baseScale * 0.8, baseScale * 0.8);
+                    pidsCtx.fillText(line, scale.y, scale.y);
                 }
                 pidsCtx.fillStyle = this.textColor;
                 pidsCtx.fillText(line, 0, 0);
@@ -1241,17 +1266,17 @@ class TextureObj {
         const [w, h] = this.textureSize;
         const [u1, v1, u2, v2] = this.uvCoords;
 
-        const scale = pidsSizes[pidsSizeMenu.value].multiplier;
+        const scale = getRenderScale();
 
         const sx = u1 * img.width;
         const sy = v1 * img.height;
         const sw = Math.max(1, (u2 - u1) * img.width);
         const sh = Math.max(1, (v2 - v1) * img.height);
 
-        const dx = x * scale;
-        const dy = y * scale;
-        const dw = Math.max(1, Math.floor((w || sw) * scale));
-        const dh = Math.max(1, Math.floor((h || sh) * scale));
+        const dx = x * scale.x;
+        const dy = y * scale.y;
+        const dw = Math.max(1, Math.round((w || sw) * scale.x));
+        const dh = Math.max(1, Math.round((h || sh) * scale.y));
 
         if (!this.textureColor || this.textureColor.toLowerCase() === "#ffffff") {
             pidsCtx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
@@ -1279,6 +1304,58 @@ class TextureObj {
 const Texture = {
     create: function (comment) {
         return new TextureObj(comment);
+    }
+};
+
+// --- Rect API (JCM PIDS Spec - Solid Colored Rectangle) ---
+class RectObj {
+    constructor(comment = "") {
+        this.comment = comment;
+        this.rectColor = "#ffffff";
+        this.rectPos = [0, 0];
+        this.rectSize = [0, 0];
+    }
+
+    color(color) {
+        this.rectColor = resolveColor(color, "#ffffff");
+        return this;
+    }
+
+    pos(x, y) {
+        this.rectPos = [x, y];
+        return this;
+    }
+
+    size(w, h) {
+        this.rectSize = [w, h];
+        return this;
+    }
+
+    // No-op stubs for world-space/render-stage methods
+    naturalLight() { return this; }
+    renderType() { return this; }
+    matrices() { return this; }
+    zOrder() { return this; }
+    light() { return this; }
+    overlay() { return this; }
+
+    draw(ctx) {
+        const [x, y] = this.rectPos;
+        const [w, h] = this.rectSize;
+        if (w <= 0 || h <= 0) return;
+
+        const scale = getRenderScale();
+
+        pidsCtx.save();
+        pidsCtx.fillStyle = this.rectColor;
+        pidsCtx.fillRect(x * scale.x, y * scale.y, w * scale.x, h * scale.y);
+        pidsCtx.restore();
+    }
+}
+
+const Rect = {
+    create: function (comment) {
+        return new RectObj(comment);
     }
 };
 
