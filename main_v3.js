@@ -435,7 +435,12 @@ async function selectExamplePIDS(item) {
         const name = normalizeId(examplePIDS[item].textureNames[i]);
 
         await loadTexture(name, file);
-        addTextureToList(name);
+        addResourceToList(
+            textureList,
+            name,
+            "texture",
+            deleteTexture
+        );
 
         console.log("Loaded texture:", name);
     }
