@@ -1,0 +1,381 @@
+bulmaSelectmenu.attachMenu(pidsSizeMenu);
+
+function downloadCanvas() {
+    let canvas = pidsCanvasFrame.contentWindow.pidsCanvas;
+    const ctx = canvas.getContext("2d");
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const link = document.createElement("a");
+    link.download = "canvas.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.putImageData(imageData, 0, 0);
+
+    window.setTimeout(function () {
+        pidsCanvasFrame.contentWindow.pidsCanvas.setAttribute("width", pidsSizes[pidsSizeMenu.value].canvas.w);
+    }, 100);
+}
+
+function normalizeId(id) {
+    if (!id) return "";
+    return String(id).replace(/^(jsblock:|mtr:|minecraft:)/, "");
+}
+
+// --- PIDS Dimensions ---
+let pidsSizes = {
+    "rv_pids": {
+        actual: { w: 136, h: 76, rows: 4 },
+        css: { w: 512, h: 286 },
+        canvas: { w: 1024, h: 572 }
+    },
+    "lcd_pids": {
+        actual: { w: 133, h: 72, rows: 4 },
+        css: { w: 512, h: 277 },
+        canvas: { w: 1024, h: 554 }
+    },
+    "pids_1a": {
+        actual: { w: 186, h: 60, rows: 2 },
+        css: { w: 512, h: 165 },
+        canvas: { w: 1024, h: 330 }
+    },
+    "vertical_pids": {
+        actual: { w: 82, h: 164, rows: 16 },
+        css: { w: 225, h: 451 },
+        canvas: { w: 451, h: 902 }
+    }
+};
+
+pidsSizeMenu.addEventListener("change", function () {
+    pidsCanvasFrame.contentWindow.pidsCanvas.style.width = `${pidsSizes[pidsSizeMenu.value].css.w}px`;
+    pidsCanvasFrame.contentWindow.pidsCanvas.style.height = `${pidsSizes[pidsSizeMenu.value].css.h}px`;
+    pidsCanvasFrame.contentWindow.pidsCanvas.setAttribute("width", pidsSizes[pidsSizeMenu.value].canvas.w);
+    pidsCanvasFrame.contentWindow.pidsCanvas.setAttribute("height", pidsSizes[pidsSizeMenu.value].canvas.h);
+    pidsCanvasFrame.contentWindow.pidsCtx.imageSmoothingEnabled = false;
+    pidsCanvasFrame.contentWindow.resetPIDSData();
+    pidsCanvasFrame.contentWindow.pidsObj.width = pidsData.width;
+    pidsCanvasFrame.contentWindow.pidsObj.height = pidsData.height;
+    pidsCanvasFrame.contentWindow.pidsObj.rows = pidsData.rows;
+    pidsCanvasFrame.contentWindow.pidsObj.type = pidsData.type;
+});
+
+let renderingActive = false;
+
+function renderFrame() {
+    if (renderingActive) {
+        pidsCanvasFrame.contentWindow.renderFrame();
+    }
+    setTimeout(renderFrame, 33);
+}
+renderFrame();
+
+// --- Font Registry (TTF + Minecraft JSON Bitmap Fonts) ---
+let fonts = {
+    "mtr:mtr": { type: "css", family: "sans-serif" },
+    "minecraft:default": { type: "css", family: "monospace" }
+};
+let textureResources = {};
+let textResources = {};
+
+/**
+ * Registers a TTF/OTF/WOFF font from an ArrayBuffer into CSS FontFace & font registry.
+ */
+let ttfFontFamilies = {}; // Maps normalized file/font id -> CSS font-family name
+let fontFaces = [];
+
+async function loadTTFFont(fontId, arrayBuffer) {
+    const cleanId = normalizeId(fontId);
+    const noExtId = cleanId.replace(/\.[^.]+$/, "");
+    const cssFamily = "JCMFont_" + cleanId.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+    const fontFace = new FontFace(cssFamily, arrayBuffer);
+    const loadedFace = await fontFace.load();
+    document.fonts.add(loadedFace);
+
+    const familyString = `"${cssFamily}"`;
+    ttfFontFamilies[cleanId] = familyString;
+    ttfFontFamilies[noExtId] = familyString;
+
+    // Also register directly so .font("jsblock:nyc_subway_telecite.ttf") works standalone
+    fonts[cleanId] = { type: "css", family: familyString };
+    if (!fonts[noExtId]) {
+        fonts[noExtId] = { type: "css", family: familyString };
+    }
+}
+
+async function initDefaultFonts() {
+    try {
+        const buffer = await getArrayBufferFromURL("noto-sans-semibold.ttf");
+        await loadTTFFont("mtr:mtr", buffer);
+        // Ensure both namespaced and normalized keys point to it
+        fonts["mtr:mtr"] = fonts["mtr"];
+        console.log("Default font loaded: noto-sans-semibold.ttf");
+    } catch (err) {
+        console.warn("Failed to load default font noto-sans-semibold.ttf, falling back to sans-serif:", err);
+    }
+}
+
+initDefaultFonts();
+
+/**
+ * Registers a Minecraft Font JSON (supporting "bitmap" providers) using already-loaded
+ * or newly supplied textures in textureResources.
+ * Example JSON:
+ * {
+ *   "providers": [
+ *     { "type": "bitmap", "file": "namespace:font/custom.png", "height": 8, "ascent": 7, "chars": ["ABCD", "EFGH"] }
+ *   ]
+ * }
+ */
+function loadMinecraftFontJSON(fontId, jsonStringOrObj) {
+    const cleanId = normalizeId(fontId);
+    const data = typeof jsonStringOrObj === "string"
+        ? JSON.parse(jsonStringOrObj)
+        : jsonStringOrObj;
+
+    const glyphMap = new Map();
+    const ttfChain = [];
+    const providers = Array.isArray(data.providers) ? data.providers : [];
+    let defaultHeight = 8;
+
+    for (const provider of providers) {
+        // Handle TTF providers in order (first = primary, subsequent = fallbacks)
+        if (provider.type === "ttf" && provider.file) {
+            const fileKey = normalizeId(provider.file);
+            const noExtKey = fileKey.replace(/\.[^.]+$/, "");
+            const cssFam = ttfFontFamilies[fileKey] || ttfFontFamilies[noExtKey];
+            if (cssFam) {
+                ttfChain.push(cssFam);
+            } else {
+                console.warn(`TTF font "${provider.file}" referenced by "${fontId}" is not loaded yet.`);
+            }
+            continue;
+        }
+
+        // Handle Bitmap providers
+        if (provider.type === "bitmap" && Array.isArray(provider.chars)) {
+            const texKey = normalizeId(provider.file);
+            const rows = provider.chars.length;
+            if (rows === 0) continue;
+
+            const providerHeight = provider.height || 8;
+            const providerAscent = provider.ascent ?? 7;
+            defaultHeight = providerHeight;
+
+            for (let r = 0; r < rows; r++) {
+                const rowChars = Array.from(provider.chars[r]);
+                const cols = rowChars.length;
+                if (cols === 0) continue;
+
+                for (let c = 0; c < cols; c++) {
+                    const ch = rowChars[c];
+                    if (ch === "\u0000" || glyphMap.has(ch)) continue;
+                    glyphMap.set(ch, {
+                        texKey,
+                        row: r,
+                        col: c,
+                        rows,
+                        cols,
+                        height: providerHeight,
+                        ascent: providerAscent
+                    });
+                }
+            }
+        }
+    }
+
+    const fallbackCss = ttfChain.length > 0 ? ttfChain.join(", ") : "monospace";
+
+    if (glyphMap.size > 0) {
+        fonts[cleanId] = {
+            type: "mc_bitmap",
+            glyphs: glyphMap,
+            defaultHeight,
+            fallbackFamily: fallbackCss
+        };
+    } else {
+        fonts[cleanId] = {
+            type: "css",
+            family: fallbackCss
+        };
+    }
+}
+
+function resolveColor(color, fallback = "#ffffff") {
+    if (color === null || color === undefined) return fallback;
+    if (typeof color === "number") {
+        return "#" + (color & 0xFFFFFF).toString(16).padStart(6, "0");
+    }
+    return String(color);
+}
+
+// --- Resource Importers (Textures + TTF & Minecraft JSON Fonts) ---
+async function loadTexture(path, arrayBuffer) {
+    const cleanPath = normalizeId(path);
+    const blob = new Blob([arrayBuffer], { type: "image/png" });
+    const bitmap = await createImageBitmap(blob);
+    textureResources[cleanPath] = bitmap;
+}
+
+document.getElementById("importTextureBtn").onclick = () => {
+    document.getElementById("textureFileInput").click();
+};
+
+document.getElementById("textureFileInput").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    let name = prompt("Enter texture name:", file.name);
+    if (!name) return;
+
+    name = normalizeId(name);
+    const buffer = await file.arrayBuffer();
+    await loadTexture(name, buffer);
+
+    console.log("Loaded texture:", name);
+
+    const listItem = document.createElement("li");
+    listItem.textContent = name;
+    textureList.appendChild(listItem);
+
+    e.target.value = "";
+
+    setCustomCode(editor.getValue());
+};
+
+// Custom Font Importer (supports .ttf and Minecraft font .json)
+const importFontBtn = document.getElementById("importFontBtn");
+const fontFileInput = document.getElementById("fontFileInput");
+const fontList = document.getElementById("fontList");
+
+if (importFontBtn && fontFileInput) {
+    importFontBtn.onclick = () => {
+        fontFileInput.click();
+    };
+
+    fontFileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const defaultId = file.name.replace(/\.[^.]+$/, "");
+        let fontId = prompt("Enter font ID:", defaultId);
+        if (!fontId) return;
+
+        fontId = normalizeId(fontId);
+        const lowerName = file.name.toLowerCase();
+
+        try {
+            if (lowerName.endsWith(".json")) {
+                const jsonText = await file.text();
+                textResources[fontId] = jsonText;
+                loadMinecraftFontJSON(fontId, jsonText);
+                console.log("Loaded Minecraft JSON font:", fontId);
+            } else {
+                const buffer = await file.arrayBuffer();
+                await loadTTFFont(fontId, buffer);
+                console.log("Loaded TTF font:", fontId);
+            }
+
+            if (fontList) {
+                const listItem = document.createElement("li");
+                listItem.textContent = `${fontId} (${lowerName.endsWith(".json") ? "MC JSON" : "TTF"})`;
+                fontList.appendChild(listItem);
+            }
+        } catch (err) {
+            console.error("Failed to load font:", err);
+            alert("Failed to load font: " + err.message);
+        }
+
+        e.target.value = "";
+
+        setCustomCode(editor.getValue());
+    };
+}
+
+function exitSetup() {
+    setupDlg.classList.remove("is-active");
+}
+
+async function getArrayBufferFromURL(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Failed to fetch: " + res.status);
+    return await res.arrayBuffer();
+}
+
+async function getTextFromUrl(url) {
+  const response = await fetch(url);
+  const html = await response.text();
+  return response.text;
+}
+
+const examplePIDS = [
+    {
+        js: "pids/wmata_pids.js",
+        textures: ["textures/us_pids_pack/led_bg.png"],
+        textureNames: ["textures/led_bg.png"],
+        pidsType: "rv_pids"
+    },
+    {
+        js: "pids/wmata_pids_lcd.js",
+        textures: ["textures/us_pids_pack/rectangle.png", "textures/us_pids_pack/circle.png"],
+        textureNames: ["textures/rectangle.png", "textures/circle.png"],
+        pidsType: "rv_pids"
+    },
+    {
+        js: "pids/cta_pids.js",
+        textures: ["textures/us_pids_pack/rectangle.png", "textures/us_pids_pack/cta_station_pids.png"],
+        textureNames: ["textures/rectangle.png", "textures/cta_station_pids.png"],
+        pidsType: "pids_1a"
+    },
+    {
+        js: "pids/legible_prague_tram.js",
+        textures: ["textures/legible_tram/white.png", "textures/legible_tram/white_circle.png"],
+        textureNames: ["custom_directory/white.png", "custom_directory/white_circle.png"],
+        pidsType: "pids_1a"
+    },
+    {
+        js: "pids/uk_led_1a.js",
+        textures: ["textures/uk_led_pids/black.png"],
+        textureNames: ["textures/black.png"],
+        pidsType: "pids_1a"
+    }
+];
+
+async function selectExamplePIDS(item) {
+    document.getElementById(`examplePIDSBtn${item}`).classList.add("is-loading");
+
+    pidsCanvasFrame.contentWindow.include(examplePIDS[item].js);
+
+    let code = await getTextFromUrl(examplePIDS[item].js);
+    setCustomCode(code);
+    editor.setValue(code);
+
+    for (let i = 0; i < examplePIDS[item].textures.length; i++) {
+        const file = await getArrayBufferFromURL(examplePIDS[item].textures[i]);
+        const name = examplePIDS[item].textureNames[i];
+        await loadTexture(name, file);
+        console.log("Loaded texture:", name);
+    }
+
+    pidsSizeMenu.value = examplePIDS[item].pidsType;
+    pidsSizeMenu.dispatchEvent(new Event('change', { bubbles: true }));
+
+    exitSetup();
+}
+
+function setCustomCode(code) {
+    const scriptTag = pidsCanvasFrame.contentWindow.createElement("script");
+    scriptTag.textContent = code;
+    pidsCanvasFrame.contentWindow.document.body.appendChild(scriptTag);
+
+    pidsCanvasFrame.contentWindow.textureResources = textureResources;
+    pidsCanvasFrame.contentWindow.textResources = textResources;
+    pidsCanvasFrame.contentWindow.fonts = fonts;
+    pidsCanvasFrame.contentWindow.ttfFontFamilies = ttfFontFamilies;
+    pidsCanvasFrame.contentWindow.document.fonts = document.fonts;
+}

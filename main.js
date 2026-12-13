@@ -41,8 +41,8 @@ const Resources = {
         return normalizeId(name);
     },
     getAddonVersion: function (addon) {
-        if (addon === "jcm") return "2.2.0";
-        if (addon === "mtr") return "4.0.0";
+        if (addon === "jcm") return "2.3.0";
+        if (addon === "mtr") return "4.0.5";
         return null;
     },
     readString: async function (id) {
@@ -86,29 +86,6 @@ const Timing = {
     },
     currentTimeMillis: function () {
         return Date.now();
-    }
-};
-
-const MTRUtil = {
-    getCycleString: function (str, index) {
-        if (!str) return "";
-        const parts = String(str).split("|");
-        return parts[Math.abs(Math.floor(index)) % parts.length];
-    },
-    hasNonCJK: function (str) {
-        return /[^\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u30FF\uAC00-\uD7AF\s|]/.test(String(str || ""));
-    },
-    getCJKParts: function (str) {
-        return String(str || "")
-            .split("|")
-            .filter(p => /[\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u30FF\uAC00-\uD7AF]/.test(p))
-            .join("|");
-    },
-    getNonCJKParts: function (str) {
-        return String(str || "")
-            .split("|")
-            .filter(p => !/[\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u30FF\uAC00-\uD7AF]/.test(p))
-            .join("|");
     }
 };
 
