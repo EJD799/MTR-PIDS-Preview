@@ -300,17 +300,158 @@ function resetPIDSData() {
             },
             {
                 destination: "Station 4|四號車站",
-                arrivalTime: Date.now() + 120000,
-                departureTime: Date.now() + 135000,
+                arrivalTime: Date.now() + 90000,
+                departureTime: Date.now() + 105000,
                 deviation: 0,
                 departureIndex: 3,
-                realtime: false,
+                realtime: true,
                 terminating: false,
                 route: {
                     id: "route_4",
                     name: "Route 4|四號線",
                     number: "126",
                     color: 0xFF00FF,
+                    circularState: "NONE"
+                },
+                platform: {
+                    id: "1",
+                    name: "1",
+                    dwellTime: 15000
+                },
+                cars: [
+                    "sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_trailer",
+                    "sp1900_trailer", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"
+                ]
+            },
+            {
+                destination: "Station 5|五號車站",
+                arrivalTime: Date.now() + 120000,
+                departureTime: Date.now() + 135000,
+                deviation: 0,
+                departureIndex: 4,
+                realtime: false,
+                terminating: false,
+                route: {
+                    id: "route_5",
+                    name: "Route 5|五號線",
+                    number: "127",
+                    color: 0x00FFFF,
+                    circularState: "NONE"
+                },
+                platform: {
+                    id: "1",
+                    name: "1",
+                    dwellTime: 15000
+                },
+                cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
+            },
+            {
+                destination: "Station 1|一號車站",
+                arrivalTime: Date.now() + 150000,
+                departureTime: Date.now() + 165000,
+                deviation: 0,
+                departureIndex: 5,
+                realtime: true,
+                terminating: false,
+                route: {
+                    id: "route_1",
+                    name: "Route 1|一號線",
+                    number: "123",
+                    color: 0xFF0000,
+                    circularState: "NONE"
+                },
+                platform: {
+                    id: "1",
+                    name: "1",
+                    dwellTime: 15000
+                },
+                cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
+            },
+            {
+                destination: "Station 2|二號車站",
+                arrivalTime: Date.now() + 180000,
+                departureTime: Date.now() + 195000,
+                deviation: 0,
+                departureIndex: 6,
+                realtime: true,
+                terminating: false,
+                route: {
+                    id: "route_2",
+                    name: "Route 2|二號線",
+                    number: "124",
+                    color: 0x00FF00,
+                    circularState: "CLOCKWISE"
+                },
+                platform: {
+                    id: "1",
+                    name: "1",
+                    dwellTime: 15000
+                },
+                cars: [
+                    "sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_trailer",
+                    "sp1900_trailer", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"
+                ]
+            },
+            {
+                destination: "Station 3|三號車站",
+                arrivalTime: Date.now() + 210000,
+                departureTime: Date.now() + 225000,
+                deviation: 0,
+                departureIndex: 7,
+                realtime: true,
+                terminating: false,
+                route: {
+                    id: "route_3",
+                    name: "Route 3|三號線",
+                    number: "125",
+                    color: 0x0000FF,
+                    circularState: "ANTICLOCKWISE"
+                },
+                platform: {
+                    id: "1",
+                    name: "1",
+                    dwellTime: 15000
+                },
+                cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
+            },
+            {
+                destination: "Station 4|四號車站",
+                arrivalTime: Date.now() + 240000,
+                departureTime: Date.now() + 255000,
+                deviation: 0,
+                departureIndex: 8,
+                realtime: true,
+                terminating: false,
+                route: {
+                    id: "route_4",
+                    name: "Route 4|四號線",
+                    number: "126",
+                    color: 0xFF00FF,
+                    circularState: "NONE"
+                },
+                platform: {
+                    id: "1",
+                    name: "1",
+                    dwellTime: 15000
+                },
+                cars: [
+                    "sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_trailer",
+                    "sp1900_trailer", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"
+                ]
+            },
+            {
+                destination: "Station 5|五號車站",
+                arrivalTime: Date.now() + 270000,
+                departureTime: Date.now() + 285000,
+                deviation: 0,
+                departureIndex: 9,
+                realtime: false,
+                terminating: false,
+                route: {
+                    id: "route_5",
+                    name: "Route 5|五號線",
+                    number: "127",
+                    color: 0x00FFFF,
                     circularState: "NONE"
                 },
                 platform: {
@@ -950,8 +1091,8 @@ class TextObj {
             const [boxW, boxH] = this.boxSize;
 
             if (this.overflowMode === "stretchXY" && rawWidth > 0 && rawHeight > 0) {
-                sx *= boxW / rawWidth;
-                sy *= boxH / rawHeight;
+                if (rawWidth > boxW) sx *= boxW / rawWidth;
+                if (rawHeight > boxH) sy *= boxH / rawHeight;
             } else if (this.overflowMode === "scaleXY" && rawWidth > boxW) {
                 const ratio = boxW / rawWidth;
                 sx *= ratio;
