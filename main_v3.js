@@ -577,6 +577,10 @@ pidsCanvasFrame.addEventListener("load", function () {
             code: pendingPIDSCode
         });
 
+        pidsCanvasFrame.contentWindow.pidsCanvas.style.width = `${pidsSizes[pidsSizeMenu.value].css.w}px`;
+        pidsCanvasFrame.contentWindow.pidsCanvas.style.height = `${pidsSizes[pidsSizeMenu.value].css.h}px`;
+        pidsCanvasFrame.contentWindow.pidsCanvas.setAttribute("width", pidsSizes[pidsSizeMenu.value].canvas.w);
+        pidsCanvasFrame.contentWindow.pidsCanvas.setAttribute("height", pidsSizes[pidsSizeMenu.value].canvas.h);
         pidsCanvasFrame.contentWindow.resizePIDSCanvas();
     } catch (err) {
         console.warn("Error in PIDS script:", err);
