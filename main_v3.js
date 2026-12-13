@@ -68,12 +68,82 @@ pidsSizeMenu.addEventListener("change", function () {
 let renderingActive = false;
 
 function renderFrame() {
-    if (renderingActive) {
-        pidsCanvasFrame.contentWindow.renderFrame();
-    }
+    try {
+        if (renderingActive) {
+            pidsCanvasFrame.contentWindow.renderFrame();
+        }
+    } catch (err) {}
     setTimeout(renderFrame, 33);
 }
 renderFrame();
+
+function addResourceToList(list, name, type, onDelete) {
+    // Avoid duplicate entries.
+    const existing = Array.from(list.children).find(
+        item => item.dataset.resourceId === name
+    );
+
+    if (existing) return;
+
+    const listItem = document.createElement("li");
+    listItem.dataset.resourceId = name;
+
+    const label = document.createElement("span");
+    label.textContent = name;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "button is-small is-danger is-light delete-resource";
+    deleteButton.textContent = "Delete";
+    deleteButton.type = "button";
+
+    deleteButton.addEventListener("click", () => {
+        if (!confirm(`Delete ${type} "${name}"?`)) return;
+
+        onDelete(name);
+        listItem.remove();
+
+        // Refresh the preview with the updated resource registries.
+        setCustomCode(editor.getValue());
+    });
+
+    listItem.append(label, deleteButton);
+    list.appendChild(listItem);
+}
+
+function deleteTexture(name) {
+    const texture = textureResources[name];
+
+    if (texture && typeof texture.close === "function") {
+        texture.close();
+    }
+
+    delete textureResources[name];
+}
+
+function deleteFont(name) {
+    const cleanId = normalizeId(name);
+    const noExtId = cleanId.replace(/\.[^.]+$/, "");
+
+    // Remove the font registry entries.
+    delete fonts[cleanId];
+    delete fonts[noExtId];
+
+    // Remove Minecraft JSON source, if applicable.
+    delete textResources[cleanId];
+
+    // Remove associated TTF font registrations.
+    const family = ttfFontFamilies[cleanId];
+
+    if (family) {
+        for (const fontFace of fontFacesById[cleanId] || []) {
+            document.fonts.delete(fontFace);
+        }
+    }
+
+    delete ttfFontFamilies[cleanId];
+    delete ttfFontFamilies[noExtId];
+    delete fontFacesById[cleanId];
+}
 
 // --- Font Registry (TTF + Minecraft JSON Bitmap Fonts) ---
 let fonts = {
@@ -88,6 +158,7 @@ let textResources = {};
  */
 let ttfFontFamilies = {}; // Maps normalized file/font id -> CSS font-family name
 let fontFaces = [];
+let fontFacesById = {};
 
 async function loadTTFFont(fontId, arrayBuffer) {
     const cleanId = normalizeId(fontId);
@@ -97,6 +168,7 @@ async function loadTTFFont(fontId, arrayBuffer) {
     const fontFace = new FontFace(cssFamily, arrayBuffer);
     const loadedFace = await fontFace.load();
     document.fonts.add(loadedFace);
+    fontFacesById[cleanId] = [loadedFace];
 
     const familyString = `"${cssFamily}"`;
     ttfFontFamilies[cleanId] = familyString;
@@ -240,9 +312,12 @@ document.getElementById("textureFileInput").onchange = async (e) => {
 
     console.log("Loaded texture:", name);
 
-    const listItem = document.createElement("li");
-    listItem.textContent = name;
-    textureList.appendChild(listItem);
+    addResourceToList(
+        textureList,
+        name,
+        "texture",
+        deleteTexture
+    );
 
     e.target.value = "";
 
@@ -283,9 +358,12 @@ if (importFontBtn && fontFileInput) {
             }
 
             if (fontList) {
-                const listItem = document.createElement("li");
-                listItem.textContent = `${fontId} (${lowerName.endsWith(".json") ? "MC JSON" : "TTF"})`;
-                fontList.appendChild(listItem);
+                addResourceToList(
+                    fontList,
+                    `${fontId} (${lowerName.endsWith(".json") ? "MC JSON" : "TTF"})`,
+                    "font",
+                    () => deleteFont(fontId)
+                );
             }
         } catch (err) {
             console.error("Failed to load font:", err);
@@ -354,8 +432,11 @@ async function selectExamplePIDS(item) {
 
     for (let i = 0; i < examplePIDS[item].textures.length; i++) {
         const file = await getArrayBufferFromURL(examplePIDS[item].textures[i]);
-        const name = examplePIDS[item].textureNames[i];
+        const name = normalizeId(examplePIDS[item].textureNames[i]);
+
         await loadTexture(name, file);
+        addTextureToList(name);
+
         console.log("Loaded texture:", name);
     }
 

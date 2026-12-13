@@ -229,6 +229,18 @@
             padding: 12px 0;
         }
 
+        .resource-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 0;
+        }
+
+        .resource-list li .delete-resource {
+            flex-shrink: 0;
+        }
+
         /* Setup modal */
 
         #setupDlg {
@@ -387,16 +399,16 @@
     <!-- Toolbar -->
     <div class="toolbar">
         <div class="toolbar-group">
-            <button class="button is-success" onclick="renderingActive = true;">
-                <span>▶</span>&nbsp; Start
+            <button class="button is-success is-light" onclick="renderingActive = true;">
+                Start
             </button>
-            <button class="button is-warning" onclick="renderingActive = false;">
-                <span>Ⅱ</span>&nbsp; Pause
+            <button class="button is-warning is-light" onclick="renderingActive = false;">
+                Pause
             </button>
             <button class="button is-danger is-light" onclick="setCustomCode(editor.getValue())">
                 Reset
             </button>
-            <button class="button" onclick="downloadCanvas();">
+            <button class="button is-info is-light" onclick="downloadCanvas();">
                 Download Thumbnail
             </button>
         </div>
