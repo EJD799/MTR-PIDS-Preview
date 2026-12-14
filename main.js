@@ -760,3 +760,94 @@ function imageBitmapToBase64PNG(bitmap) {
     // Strip the "data:image/png;base64," prefix
     return canvas.toDataURL("image/png").split(",")[1];
 }
+
+// --- Clear Current Project Resources ---
+function clearProjectResources() {
+    for (const name of Object.keys(textureResources)) {
+        deleteTexture(name);
+    }
+    if (typeof textureList !== "undefined" && textureList) {
+        textureList.innerHTML = "";
+    }
+
+    const protectedFonts = new Set(["mtr", "mtr:mtr", "minecraft:default"]);
+    const fontIds = new Set([
+        ...Object.keys(ttfFontBuffers),
+        ...Object.keys(textResources)
+    ]);
+
+    for (const id of fontIds) {
+        if (!protectedFonts.has(id)) {
+            deleteFont(id);
+            delete ttfFontBuffers[id];
+        }
+    }
+    if (typeof fontList !== "undefined" && fontList) {
+        fontList.innerHTML = "";
+    }
+}
+
+// --- Restore Project From Parsed JSON ---
+async function loadProjectFromData(project) {
+    clearProjectResources();
+
+    // 1. Restore textures first (Minecraft JSON bitmap fonts depend on them)
+    for (const tex of project.textures || []) {
+        const name = normalizeId(tex.name);
+        const buffer = base64ToArrayBuffer(tex.data);
+        await loadTexture(name, buffer);
+
+        if (typeof textureList !== "undefined" && textureList) {
+            addResourceToList(textureList, name, "texture", deleteTexture);
+        }
+    }
+
+    // 2. Restore TTF fonts before JSON fonts so TTF fallbacks resolve cleanly
+    const fontEntries = project.fonts || [];
+    const ttfFonts = fontEntries.filter(f => f.kind === "ttf");
+    const jsonFonts = fontEntries.filter(f => f.kind === "json");
+
+    for (const font of ttfFonts) {
+        const fontId = normalizeId(font.name);
+        const buffer = base64ToArrayBuffer(font.data);
+        await loadTTFFont(fontId, buffer);
+
+        if (typeof fontList !== "undefined" && fontList) {
+            addResourceToList(
+                fontList,
+                `${fontId} (TTF)`,
+                "font",
+                () => deleteFont(fontId)
+            );
+        }
+    }
+
+    for (const font of jsonFonts) {
+        const fontId = normalizeId(font.name);
+        textResources[fontId] = font.data;
+        loadMinecraftFontJSON(fontId, font.data);
+
+        if (typeof fontList !== "undefined" && fontList) {
+            addResourceToList(
+                fontList,
+                `${fontId} (MC JSON)`,
+                "font",
+                () => deleteFont(fontId)
+            );
+        }
+    }
+
+    // 3. Restore editor code and PIDS dimensions
+    const code = project.js || "";
+    editor.setValue(code);
+
+    if (project.pidsType && pidsSizes[project.pidsType]) {
+        pidsSizeMenu.value = project.pidsType;
+        pidsSizeMenu.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    setCustomCode(code);
+    if (typeof setupDlg !== "undefined") {
+        exitSetup();
+    }
+}
