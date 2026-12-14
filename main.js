@@ -586,3 +586,177 @@ pidsCanvasFrame.addEventListener("load", function () {
         console.warn("Error in PIDS script:", err);
     }
 });
+
+let currentFileHandle = null;
+
+const PROJECT_FILE_TYPES = [
+    {
+        description: "PIDS Project File",
+        accept: {
+            "application/json": [".pids.json", ".json"]
+        }
+    }
+];
+
+// Builds the serializable project JSON string
+function serializeProject() {
+    const textures = Object.entries(textureResources).map(([name, bitmap]) => ({
+        name,
+        data: imageBitmapToBase64PNG(bitmap)
+    }));
+
+    const fontsData = [];
+
+    for (const [fontId, buffer] of Object.entries(ttfFontBuffers)) {
+        if (fontId === "mtr") continue;
+        fontsData.push({
+            name: fontId,
+            kind: "ttf",
+            data: arrayBufferToBase64(buffer)
+        });
+    }
+
+    for (const [fontId, jsonText] of Object.entries(textResources)) {
+        fontsData.push({
+            name: fontId,
+            kind: "json",
+            data: jsonText
+        });
+    }
+
+    const project = {
+        version: 1,
+        pidsType: pidsSizeMenu.value,
+        js: editor.getValue(),
+        textures,
+        fonts: fontsData
+    };
+
+    return JSON.stringify(project, null, 2);
+}
+
+// --- Save / Save As ---
+async function saveProject({ saveAs = false } = {}) {
+    const jsonString = serializeProject();
+
+    // Use File System Access API if supported (Chromium browsers)
+    if ("showSaveFilePicker" in window) {
+        try {
+            if (saveAs || !currentFileHandle) {
+                currentFileHandle = await window.showSaveFilePicker({
+                    suggestedName: currentFileHandle?.name || "my_pids_project.pids.json",
+                    types: PROJECT_FILE_TYPES
+                });
+            }
+
+            const writable = await currentFileHandle.createWritable();
+            await writable.write(jsonString);
+            await writable.close();
+
+            console.log("Saved project to:", currentFileHandle.name);
+            return;
+        } catch (err) {
+            // User cancelled the picker dialog
+            if (err.name === "AbortError") return;
+            console.error("File System save failed:", err);
+            alert("Failed to save project: " + err.message);
+            return;
+        }
+    }
+
+    // Fallback for browsers without File System Access API (Firefox, Safari)
+    const inputName = prompt("Enter project file name:", "my_pids_project");
+    if (!inputName) return;
+    const filename = inputName.endsWith(".json") ? inputName : `${inputName}.pids.json`;
+
+    const blob = new Blob([jsonString], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+// --- Open Project ---
+async function openProject() {
+    const loadBtn = document.getElementById("loadProjectBtn");
+
+    // Use File System Access API if supported
+    if ("showOpenFilePicker" in window) {
+        try {
+            const [handle] = await window.showOpenFilePicker({
+                types: PROJECT_FILE_TYPES,
+                multiple: false
+            });
+
+            loadBtn?.classList.add("is-loading");
+            const file = await handle.getFile();
+            const text = await file.text();
+            const project = JSON.parse(text);
+
+            await loadProjectFromData(project);
+            currentFileHandle = handle;
+            console.log("Opened project:", handle.name);
+        } catch (err) {
+            if (err.name === "AbortError") return;
+            console.error("Failed to open project:", err);
+            alert("Failed to open project: " + err.message);
+        } finally {
+            loadBtn?.classList.remove("is-loading");
+        }
+        return;
+    }
+
+    // Fallback to hidden <input type="file">
+    document.getElementById("projectFileInput")?.click();
+}
+
+// Fallback <input> listener for non-Chromium browsers
+document.getElementById("projectFileInput")?.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const loadBtn = document.getElementById("loadProjectBtn");
+    loadBtn?.classList.add("is-loading");
+    try {
+        const text = await file.text();
+        await loadProjectFromData(JSON.parse(text));
+    } catch (err) {
+        console.error("Failed to load project:", err);
+        alert("Failed to load project: " + err.message);
+    } finally {
+        loadBtn?.classList.remove("is-loading");
+        e.target.value = "";
+    }
+});
+
+// --- Binary <-> Base64 Helpers ---
+function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+}
+
+function base64ToArrayBuffer(base64) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes.buffer;
+}
+
+function imageBitmapToBase64PNG(bitmap) {
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0);
+    // Strip the "data:image/png;base64," prefix
+    return canvas.toDataURL("image/png").split(",")[1];
+}
