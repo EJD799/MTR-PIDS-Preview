@@ -130,13 +130,13 @@ function resetPIDSData() {
         keyBlock: false,
         station: {
             id: "station_3",
-            name: "Station 3|三號車站",
+            name: "Station 3|Other text for station 3",
             color: 0x3366CC,
             zone: 1
         },
         arrivals: [
             {
-                destination: "Station 1|一號車站",
+                destination: "Station 1|Other text for station 1",
                 arrivalTime: Date.now(),
                 departureTime: Date.now() + 15000,
                 deviation: 0,
@@ -145,7 +145,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_1",
-                    name: "Route 1|一號線",
+                    name: "Route 1|Other text for route 1",
                     number: "123",
                     color: 0xFF0000,
                     circularState: "NONE"
@@ -158,7 +158,7 @@ function resetPIDSData() {
                 cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
             },
             {
-                destination: "Station 2|二號車站",
+                destination: "Station 2|Other text for station 2",
                 arrivalTime: Date.now() + 30000,
                 departureTime: Date.now() + 45000,
                 deviation: 5000,
@@ -167,9 +167,9 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_2",
-                    name: "Route 2|二號線",
+                    name: "Route 2|Other text for route 2",
                     number: "124",
-                    color: 0x00FF00,
+                    color: 0xFFFF00,
                     circularState: "CLOCKWISE"
                 },
                 platform: {
@@ -183,7 +183,7 @@ function resetPIDSData() {
                 ]
             },
             {
-                destination: "Station 3|三號車站",
+                destination: "Station 3|Other text for station 3",
                 arrivalTime: Date.now() + 60000,
                 departureTime: Date.now() + 75000,
                 deviation: 0,
@@ -192,7 +192,7 @@ function resetPIDSData() {
                 terminating: true,
                 route: {
                     id: "route_3",
-                    name: "Route 3|三號線",
+                    name: "Route 3|Other text for route 3",
                     number: "125",
                     color: 0x0000FF,
                     circularState: "ANTICLOCKWISE"
@@ -205,7 +205,7 @@ function resetPIDSData() {
                 cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
             },
             {
-                destination: "Station 4|四號車站",
+                destination: "Station 4|Other text for station 4",
                 arrivalTime: Date.now() + 90000,
                 departureTime: Date.now() + 105000,
                 deviation: 0,
@@ -214,7 +214,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_4",
-                    name: "Route 4|四號線",
+                    name: "Route 4|Other text for route 4",
                     number: "126",
                     color: 0xFF00FF,
                     circularState: "NONE"
@@ -230,7 +230,7 @@ function resetPIDSData() {
                 ]
             },
             {
-                destination: "Station 5|五號車站",
+                destination: "Station 5|Other text for station 5",
                 arrivalTime: Date.now() + 120000,
                 departureTime: Date.now() + 135000,
                 deviation: 0,
@@ -239,7 +239,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_5",
-                    name: "Route 5|五號線",
+                    name: "Route 5|Other text for route 5",
                     number: "127",
                     color: 0x00FFFF,
                     circularState: "NONE"
@@ -252,7 +252,7 @@ function resetPIDSData() {
                 cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
             },
             {
-                destination: "Station 1|一號車站",
+                destination: "Station 1|Other text for station 1",
                 arrivalTime: Date.now() + 150000,
                 departureTime: Date.now() + 165000,
                 deviation: 0,
@@ -261,7 +261,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_1",
-                    name: "Route 1|一號線",
+                    name: "Route 1|Other text for route 1",
                     number: "123",
                     color: 0xFF0000,
                     circularState: "NONE"
@@ -274,7 +274,7 @@ function resetPIDSData() {
                 cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
             },
             {
-                destination: "Station 2|二號車站",
+                destination: "Station 2|Other text for station 2",
                 arrivalTime: Date.now() + 180000,
                 departureTime: Date.now() + 195000,
                 deviation: 0,
@@ -283,7 +283,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_2",
-                    name: "Route 2|二號線",
+                    name: "Route 2|Other text for route 2",
                     number: "124",
                     color: 0x00FF00,
                     circularState: "CLOCKWISE"
@@ -299,7 +299,7 @@ function resetPIDSData() {
                 ]
             },
             {
-                destination: "Station 3|三號車站",
+                destination: "Station 3|Other text for station 3",
                 arrivalTime: Date.now() + 210000,
                 departureTime: Date.now() + 225000,
                 deviation: 0,
@@ -308,7 +308,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_3",
-                    name: "Route 3|三號線",
+                    name: "Route 3|Other text for route 3",
                     number: "125",
                     color: 0x0000FF,
                     circularState: "ANTICLOCKWISE"
@@ -321,7 +321,7 @@ function resetPIDSData() {
                 cars: ["sp1900_cab_1", "sp1900_trailer", "sp1900_trailer", "sp1900_cab_2"]
             },
             {
-                destination: "Station 4|四號車站",
+                destination: "Station 4|Other text for station 4",
                 arrivalTime: Date.now() + 240000,
                 departureTime: Date.now() + 255000,
                 deviation: 0,
@@ -330,7 +330,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_4",
-                    name: "Route 4|四號線",
+                    name: "Route 4|Other text for route 4",
                     number: "126",
                     color: 0xFF00FF,
                     circularState: "NONE"
@@ -346,7 +346,7 @@ function resetPIDSData() {
                 ]
             },
             {
-                destination: "Station 5|五號車站",
+                destination: "Station 5|Other text for station 5",
                 arrivalTime: Date.now() + 270000,
                 departureTime: Date.now() + 285000,
                 deviation: 0,
@@ -355,7 +355,7 @@ function resetPIDSData() {
                 terminating: false,
                 route: {
                     id: "route_5",
-                    name: "Route 5|五號線",
+                    name: "Route 5|Other text for route 5",
                     number: "127",
                     color: 0x00FFFF,
                     circularState: "NONE"
@@ -891,7 +891,8 @@ class TextObj {
 
         // Handle bounding box & overflow modes
         if (this.boxSize) {
-            const [boxW, boxH] = this.boxSize;
+            const boxW = this.boxSize[0] * this.scaleFactor[0];
+            const boxH = this.boxSize[1] * this.scaleFactor[0];
 
             if (this.overflowMode === "stretchXY" && rawWidth > 0 && rawHeight > 0) {
                 if (rawWidth > boxW) sx *= boxW / rawWidth;
