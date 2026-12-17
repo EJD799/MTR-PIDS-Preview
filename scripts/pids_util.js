@@ -40,7 +40,10 @@ const TextUtil = {
         return text.split("||")[0];
     },
     getExtraParts: function(text) {
-        return text.split("||")[1];
+        if (text.includes("||")) {
+            return text.split("||")[1];
+        }
+        return text;
     },
     getNonCjkParts: function(text) {
         if (text.includes("|")) {
