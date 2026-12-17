@@ -37,7 +37,10 @@ const PIDSUtil = {
 
 const TextUtil = {
     getNonExtraParts: function(text) {
-        return text.split("|")[0];
+        return text.split("||")[0];
+    },
+    getExtraParts: function(text) {
+        return text.split("||")[1];
     },
     getNonCjkParts: function(text) {
         if (text.includes("|")) {
